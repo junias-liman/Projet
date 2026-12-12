@@ -168,6 +168,49 @@ class FluxCompletTests(TestCase):
         self.assertEqual(ws["A2"].value, "14/11/2026")
         self.assertEqual(ws["I2"].value, 118000)
 
+    def _piece_validee(self):
+        self.importer(FACTURE_EXEMPLE)
+        piece = Piece.objects.get()
+        piece.statut = Piece.Statut.VALIDEE
+        piece.save()
+        return piece
+
+    def test_export_sage(self):
+        self._piece_validee()
+        reponse = self.client.post(reverse("exporter"), {"format": "sage", "statuts": "validee"})
+        self.assertEqual(reponse["Content-Disposition"].split("filename=")[1].strip('"')[-4:], ".txt")
+        lignes = reponse.content.decode("cp1252").splitlines()
+        self.assertEqual(lignes[0], "Journal;Date;Piece;CompteGeneral;CompteTiers;Libelle;Debit;Credit")
+        self.assertEqual(lignes[1].split(";")[:4], ["AC", "141126", "FA-2026-0153", "6051"])
+        fournisseur = lignes[3].split(";")
+        self.assertEqual(fournisseur[3], "401")
+        self.assertEqual(fournisseur[4], "SODECISOCIETEDEDI")  # 17 caractères au plus
+        self.assertEqual(fournisseur[7], "118000,00")
+
+    def test_export_fec(self):
+        self._piece_validee()
+        contenu = self.client.post(reverse("exporter"), {"format": "fec", "statuts": "validee"}).content.decode()
+        lignes = [l.split("\t") for l in contenu.splitlines()]
+        self.assertEqual(len(lignes[0]), 18)
+        self.assertTrue(all(len(l) == 18 for l in lignes))
+        self.assertEqual(lignes[1][3], "20261114")
+        self.assertEqual(lignes[2][4], "4452")
+
+    def test_valeurs_senegal(self):
+        self.assertEqual(self.entreprise.pays, "Sénégal")
+        self.assertEqual(self.entreprise.taux_tva_defaut, Decimal("18"))
+        champs, _ = analyser_texte("SENELEC\nNINEA 005678912 2G3\nFacture n° 77\nTotal TTC 59 000 FCFA")
+        self.assertEqual(champs["tiers_identifiant"], "NINEA 005678912 2G3")
+        self.assertEqual(syscohada.proposer_compte("SENELEC facture")[0], "6052")
+        self.assertEqual(syscohada.proposer_compte("Sonatel Orange")[0], "628")
+
+    def test_application_installable(self):
+        manifeste = self.client.get(reverse("manifeste")).json()
+        self.assertEqual(manifeste["display"], "standalone")
+        self.assertEqual(self.client.get("/sw.js")["Content-Type"], "application/javascript")
+        self.assertEqual(self.client.get(reverse("hors_ligne")).status_code, 200)
+        self.assertContains(self.client.get(reverse("importer")), "pieces/import.js")
+
     def test_ecritures_caisse(self):
         caisse = Journal.objects.get(entreprise=self.entreprise, code="CA")
         piece = Piece(entreprise=self.entreprise, journal=caisse, montant_ttc=Decimal("25000"), compte="6053")

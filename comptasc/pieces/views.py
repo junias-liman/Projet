@@ -4,7 +4,9 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q, Sum
-from django.http import FileResponse, Http404, HttpResponse
+from django.contrib.staticfiles import finders
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.templatetags.static import static
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
@@ -208,18 +210,56 @@ def exporter(request):
             messages.warning(request, "Aucune pièce ne correspond à ces critères.")
             return render(request, "pieces/exporter.html", {"form": form})
 
+        type_xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         if d["format"] == "ecritures":
-            contenu = exports.export_ecritures(pieces)
+            contenu, extension, type_mime = exports.export_ecritures(pieces), "xlsx", type_xlsx
+        elif d["format"] == "sage":
+            contenu, extension, type_mime = exports.export_sage(pieces), "txt", "text/plain; charset=windows-1252"
+        elif d["format"] == "fec":
+            contenu, extension, type_mime = exports.export_fec(pieces), "txt", "text/plain; charset=utf-8"
         else:
-            contenu = exports.export_classeur(pieces, d["modele"])
+            contenu, extension, type_mime = exports.export_classeur(pieces, d["modele"]), "xlsx", type_xlsx
         if d["marquer_exportees"] and request.membre.peut_valider:
             Piece.objects.filter(pk__in=[p.pk for p in pieces], statut=Piece.Statut.VALIDEE).update(statut=Piece.Statut.EXPORTEE)
         Historique.objects.create(
             entreprise=request.entreprise, utilisateur=request.user, action="export",
             details={"format": d["format"], "pieces": [p.pk for p in pieces]},
         )
-        nom = f"comptasc_{d['format']}_{date.today():%Y%m%d}.xlsx"
-        reponse = HttpResponse(contenu, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        nom = f"comptasc_{d['format']}_{date.today():%Y%m%d}.{extension}"
+        reponse = HttpResponse(contenu, content_type=type_mime)
         reponse["Content-Disposition"] = f'attachment; filename="{nom}"'
         return reponse
     return render(request, "pieces/exporter.html", {"form": form})
+
+
+# --- Application installable (PWA) ----------------------------------------------
+
+def manifeste(request):
+    return JsonResponse({
+        "name": "ComptaSc",
+        "short_name": "ComptaSc",
+        "description": "Scanner, vérifier, classer et exporter vos pièces comptables.",
+        "lang": "fr",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#f8f9fa",
+        "theme_color": "#0d6efd",
+        "icons": [
+            {"src": static("pieces/icones/comptasc-192.png"), "sizes": "192x192", "type": "image/png"},
+            {"src": static("pieces/icones/comptasc-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+        ],
+        "shortcuts": [{"name": "Scanner une pièce", "url": "/importer/"}],
+    }, content_type="application/manifest+json", json_dumps_params={"ensure_ascii": False})
+
+
+def service_worker(request):
+    """Servi à la racine pour que le service worker couvre tout le site."""
+    with open(finders.find("pieces/sw.js"), "rb") as f:
+        reponse = HttpResponse(f.read(), content_type="application/javascript")
+    reponse["Cache-Control"] = "no-cache"
+    return reponse
+
+
+def hors_ligne(request):
+    return render(request, "pieces/hors_ligne.html")

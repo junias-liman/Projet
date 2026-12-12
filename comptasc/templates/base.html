@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d6efd">
+  <link rel="manifest" href="{% url 'manifeste' %}">
+  <link rel="apple-touch-icon" href="{% static 'pieces/icones/comptasc-192.png' %}">
   <title>{% block titre %}ComptaSc{% endblock %} · ComptaSc</title>
   <link href="{% static "vendor/bootstrap/bootstrap.min.css" %}" rel="stylesheet">
   <style>
@@ -47,5 +50,10 @@
 </main>
 <script src="{% static "vendor/bootstrap/bootstrap.bundle.min.js" %}"></script>
 {% block scripts %}{% endblock %}
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("{% url 'service_worker' %}"); });
+}
+</script>
 </body>
 </html>

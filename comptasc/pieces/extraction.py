@@ -247,7 +247,8 @@ SCHEMA_CLAUDE = {
 }
 
 CONSIGNE_CLAUDE = (
-    "Tu lis une pièce comptable d'une PME d'Afrique francophone (espace OHADA, SYSCOHADA) : "
+    "Tu lis une pièce comptable d'une PME d'Afrique francophone, le plus souvent au Sénégal "
+    "(espace OHADA, SYSCOHADA, identifiant fiscal NINEA, TVA 18 %) : "
     "facture, reçu, bordereau ou fiche de caisse, imprimée ou manuscrite. "
     "Extrais les champs demandés tels qu'ils figurent sur la pièce, sans inventer : "
     "mets null pour un champ absent ou illisible et baisse sa confiance. "

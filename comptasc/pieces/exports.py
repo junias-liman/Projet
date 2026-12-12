@@ -115,3 +115,83 @@ def _octets(wb):
     tampon = BytesIO()
     wb.save(tampon)
     return tampon.getvalue()
+
+
+# --- Sage ----------------------------------------------------------------------
+
+def code_tiers(piece):
+    """Compte tiers Sage : le code saisi sur le tiers, sinon le nom en majuscules (17 caractères)."""
+    if piece.tiers and piece.tiers.code_auxiliaire:
+        return piece.tiers.code_auxiliaire
+    nom = syscohada._normaliser(piece.tiers_nom).upper()
+    return "".join(c for c in nom if c.isalnum())[:17]
+
+
+def _lignes_sage(pieces):
+    """Une ligne par écriture, avec le compte tiers rempli sur les comptes 40x et 41x."""
+    for piece in pieces:
+        for ligne in syscohada.ecritures(piece):
+            tiers = code_tiers(piece) if ligne["compte"][:2] in {"40", "41"} else ""
+            yield piece, ligne, tiers
+
+
+def _nombre_fr(valeur):
+    return f"{valeur:.2f}".replace(".", ",") if valeur else ""
+
+
+def export_sage(pieces):
+    """Fichier texte pour l'import paramétrable de Sage 100 (séparateur point-virgule).
+
+    Colonnes : code journal ; date (JJMMAA) ; n° pièce ; compte général ; compte tiers ;
+    libellé ; débit ; crédit. Le format paramétrable correspondant se crée une fois dans
+    Sage (Fichier > Format import/export paramétrable), voir le README.
+    """
+    lignes = ["Journal;Date;Piece;CompteGeneral;CompteTiers;Libelle;Debit;Credit"]
+    for piece, ligne, tiers in _lignes_sage(pieces):
+        libelle = (ligne["libelle"] or "").replace(";", ",")[:35]
+        lignes.append(";".join([
+            piece.journal.code if piece.journal else "",
+            piece.date_piece.strftime("%d%m%y") if piece.date_piece else "",
+            (piece.numero or str(piece.pk))[:13],
+            ligne["compte"],
+            tiers,
+            libelle,
+            _nombre_fr(ligne["debit"]),
+            _nombre_fr(ligne["credit"]),
+        ]))
+    # Sage 100 sous Windows lit l'ANSI (cp1252) ; les caractères inconnus sont remplacés.
+    return ("\r\n".join(lignes) + "\r\n").encode("cp1252", errors="replace")
+
+
+FEC_COLONNES = [
+    "JournalCode", "JournalLib", "EcritureNum", "EcritureDate", "CompteNum", "CompteLib", "CompAuxNum",
+    "CompAuxLib", "PieceRef", "PieceDate", "EcritureLib", "Debit", "Credit", "EcritureLet", "DateLet",
+    "ValidDate", "Montantdevise", "Idevise",
+]
+
+
+def export_fec(pieces):
+    """Fichier au format FEC (18 colonnes séparées par des tabulations), que Sage 100 sait importer."""
+    lignes = ["\t".join(FEC_COLONNES)]
+    numeros = {}
+    for piece, ligne, tiers in _lignes_sage(pieces):
+        code_journal = piece.journal.code if piece.journal else "OD"
+        numero = numeros.setdefault(piece.pk, len(numeros) + 1)
+        date_piece = piece.date_piece.strftime("%Y%m%d") if piece.date_piece else ""
+        lignes.append("\t".join([
+            code_journal,
+            piece.journal.nom if piece.journal else "Opérations diverses",
+            str(numero),
+            date_piece,
+            ligne["compte"],
+            "",
+            tiers,
+            piece.tiers_nom if tiers else "",
+            piece.numero or str(piece.pk),
+            date_piece,
+            (ligne["libelle"] or "").replace("\t", " "),
+            _nombre_fr(ligne["debit"]) or "0,00",
+            _nombre_fr(ligne["credit"]) or "0,00",
+            "", "", date_piece, "", "",
+        ]))
+    return ("\r\n".join(lignes) + "\r\n").encode("utf-8")

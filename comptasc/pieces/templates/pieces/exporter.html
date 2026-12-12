@@ -2,8 +2,8 @@
 {% block titre %}Exporter{% endblock %}
 {% block contenu %}
 <div class="row justify-content-center"><div class="col-md-6">
-  <h1 class="h4 mb-3">Exporter en Excel</h1>
-  <p class="text-muted">Le format « classeur » reprend les colonnes du modèle d'export (modifiable dans l'administration). Le format « écritures » donne une ligne par écriture, prête à importer dans un logiciel comptable.</p>
-  <form method="post">{% csrf_token %}{% include "pieces/_champs.html" %}<button class="btn btn-primary w-100">Télécharger le fichier Excel</button></form>
+  <h1 class="h4 mb-3">Exporter</h1>
+  <p class="text-muted">Le format « classeur » reprend les colonnes du modèle d'export (modifiable dans l'administration). Le format « écritures » donne une ligne par écriture, prête à importer dans un logiciel comptable. Les formats Sage 100 donnent un fichier texte à importer directement dans Sage.</p>
+  <form method="post">{% csrf_token %}{% include "pieces/_champs.html" %}<button class="btn btn-primary w-100">Télécharger le fichier</button></form>
 </div></div>
 {% endblock %}

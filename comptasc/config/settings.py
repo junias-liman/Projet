@@ -91,7 +91,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Interface en français, heure de l'Afrique de l'Ouest par défaut.
 LANGUAGE_CODE = "fr"
-TIME_ZONE = os.environ.get("DJANGO_TIME_ZONE", "Africa/Abidjan")
+TIME_ZONE = os.environ.get("DJANGO_TIME_ZONE", "Africa/Dakar")
 USE_I18N = True
 USE_TZ = True
 
@@ -116,6 +116,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 COMPTASC_EXTRACTION = os.environ.get("COMPTASC_EXTRACTION", "texte")
 COMPTASC_CLAUDE_MODEL = os.environ.get("COMPTASC_CLAUDE_MODEL", "claude-opus-5-5")
 
-# Valeurs par défaut d'une nouvelle entreprise (pays de lancement non encore choisi).
+# Valeurs par défaut d'une nouvelle entreprise : lancement au Sénégal (choix de Liman).
+COMPTASC_PAYS_DEFAUT = "Sénégal"
 COMPTASC_DEVISE_DEFAUT = "XOF"
 COMPTASC_TAUX_TVA_DEFAUT = "18.00"

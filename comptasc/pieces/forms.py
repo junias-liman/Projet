@@ -33,7 +33,7 @@ class FichiersMultiples(forms.ClearableFileInput):
 
 class ChampFichiersMultiples(forms.FileField):
     def __init__(self, *args, **kwargs):
-        kwargs.setdefault("widget", FichiersMultiples(attrs={"accept": "image/*,application/pdf", "capture": "environment"}))
+        kwargs.setdefault("widget", FichiersMultiples(attrs={"accept": "image/*,application/pdf"}))
         super().__init__(*args, **kwargs)
 
     def clean(self, data, initial=None):
@@ -100,7 +100,12 @@ class JournalForm(BootstrapMixin, forms.ModelForm):
 
 
 class ExportForm(BootstrapMixin, forms.Form):
-    FORMATS = [("classeur", "Classeur du comptable (une ligne par pièce)"), ("ecritures", "Écritures (une ligne par écriture)")]
+    FORMATS = [
+        ("classeur", "Excel : classeur du comptable (une ligne par pièce)"),
+        ("ecritures", "Excel : écritures (une ligne par écriture)"),
+        ("sage", "Sage 100 : import paramétrable (.txt)"),
+        ("fec", "Sage 100 : fichier FEC (.txt)"),
+    ]
     STATUTS = [("validee", "Pièces validées"), ("validee_exportee", "Validées et déjà exportées"), ("toutes", "Toutes sauf rejetées")]
 
     format = forms.ChoiceField(choices=FORMATS)

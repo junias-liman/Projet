@@ -21,14 +21,14 @@ COMPTE_ACHAT_DEFAUT = "605"  # Autres achats
 # Mots-clés -> compte de charge proposé. Le premier mot trouvé l'emporte.
 MOTS_CLES_COMPTES = [
     (("electricite", "cie", "senelec", "eneo", "sbee", "ceet", "nigelec"), "6052", "Électricité"),
-    (("eau", "sodeci", "sde", "camwater", "soneb", "tde"), "6051", "Eau"),
-    (("carburant", "essence", "gasoil", "gazole", "station", "total energies", "shell", "oryx"), "6053", "Carburant et autres énergies"),
+    (("eau", "sen'eau", "seneau", "sodeci", "sde", "camwater", "soneb", "tde"), "6051", "Eau"),
+    (("carburant", "essence", "gasoil", "gazole", "station", "total energies", "totalenergies", "shell", "oryx", "elton", "star oil", "edk"), "6053", "Carburant et autres énergies"),
     (("fourniture de bureau", "papeterie", "librairie", "cartouche", "ramette", "stylo"), "6055", "Fournitures de bureau"),
     (("loyer", "location", "bail"), "622", "Locations"),
     (("entretien", "reparation", "maintenance", "garage", "vidange"), "624", "Entretien et réparations"),
     (("assurance",), "625", "Primes d'assurance"),
     (("publicite", "annonce", "impression", "imprimerie"), "627", "Publicité"),
-    (("telephone", "internet", "orange", "mtn", "moov", "airtel", "free", "wifi", "recharge"), "628", "Télécommunications"),
+    (("telephone", "internet", "sonatel", "orange", "expresso", "free", "mtn", "moov", "airtel", "wifi", "recharge"), "628", "Télécommunications"),
     (("frais bancaires", "agios", "commission bancaire"), "631", "Frais bancaires"),
     (("transport", "taxi", "billet", "voyage", "fret", "transit"), "618", "Autres frais de transport"),
     (("marchandise", "grossiste", "achat pour revente"), "601", "Achats de marchandises"),

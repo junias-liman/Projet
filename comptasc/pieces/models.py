@@ -14,14 +14,14 @@ from django.urls import reverse
 
 class Entreprise(models.Model):
     nom = models.CharField(max_length=200)
-    pays = models.CharField(max_length=100, blank=True, help_text="Pays de l'entreprise (à choisir).")
+    pays = models.CharField(max_length=100, blank=True, default=settings.COMPTASC_PAYS_DEFAUT)
     devise = models.CharField(
         max_length=3,
         default=settings.COMPTASC_DEVISE_DEFAUT,
         help_text="Code ISO : XOF (UEMOA), XAF (CEMAC), etc.",
     )
     identifiant_fiscal = models.CharField(
-        "identifiant fiscal", max_length=50, blank=True, help_text="NIF, NCC, NINEA…"
+        "NINEA / identifiant fiscal", max_length=50, blank=True, help_text="NINEA au Sénégal, NIF ou NCC ailleurs."
     )
     taux_tva_defaut = models.DecimalField(
         "taux de TVA par défaut (%)",
@@ -112,6 +112,10 @@ class Tiers(models.Model):
     nom = models.CharField(max_length=200)
     identifiant_fiscal = models.CharField(max_length=50, blank=True)
     compte_defaut = models.CharField("compte SYSCOHADA par défaut", max_length=20, blank=True)
+    code_auxiliaire = models.CharField(
+        "code tiers (Sage)", max_length=17, blank=True,
+        help_text="Numéro de compte tiers dans Sage. Vide = calculé à partir du nom.",
+    )
 
     class Meta:
         ordering = ["nom"]
@@ -162,7 +166,7 @@ class Piece(models.Model):
     numero = models.CharField("numéro de pièce", max_length=100, blank=True)
     tiers = models.ForeignKey(Tiers, on_delete=models.SET_NULL, null=True, blank=True, related_name="pieces")
     tiers_nom = models.CharField("fournisseur ou client", max_length=200, blank=True)
-    tiers_identifiant = models.CharField("identifiant fiscal du tiers", max_length=50, blank=True)
+    tiers_identifiant = models.CharField("NINEA / identifiant fiscal du tiers", max_length=50, blank=True)
     montant_ht = models.DecimalField("montant HT", max_digits=15, decimal_places=2, null=True, blank=True)
     montant_tva = models.DecimalField("TVA", max_digits=15, decimal_places=2, null=True, blank=True)
     montant_ttc = models.DecimalField("montant TTC", max_digits=15, decimal_places=2, null=True, blank=True)

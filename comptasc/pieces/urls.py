@@ -13,4 +13,7 @@ urlpatterns = [
     path("journaux/", views.journaux, name="journaux"),
     path("journaux/<int:pk>/", views.journal_modifier, name="journal_modifier"),
     path("exporter/", views.exporter, name="exporter"),
+    path("manifest.webmanifest", views.manifeste, name="manifeste"),
+    path("sw.js", views.service_worker, name="service_worker"),
+    path("hors-ligne/", views.hors_ligne, name="hors_ligne"),
 ]

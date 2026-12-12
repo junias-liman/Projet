@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titre %}Hors ligne{% endblock %}
+{% block contenu %}
+<div class="text-center py-5">
+  <h1 class="h4">Pas de connexion</h1>
+  <p class="text-muted">ComptaSc a besoin du réseau pour envoyer et lire les pièces. Gardez vos photos : réessayez dès que la connexion revient.</p>
+  <button class="btn btn-primary" onclick="location.reload()">Réessayer</button>
+</div>
+{% endblock %}
