@@ -1,0 +1,13 @@
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+{% for champ in form %}
+  {% if champ.field.widget.input_type == "checkbox" %}
+  <div class="form-check mb-3">{{ champ }} <label class="form-check-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label></div>
+  {% else %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+    {{ champ }}
+    {% if champ.help_text %}<div class="form-text">{{ champ.help_text|safe }}</div>{% endif %}
+    {% for e in champ.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+  </div>
+  {% endif %}
+{% endfor %}
