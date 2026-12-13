@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titre %}Modifier {{ journal }}{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <h1 class="h4 mb-3">Modifier « {{ journal }} »</h1>
+  <form method="post">{% csrf_token %}{% include "pieces/_champs.html" %}
+    <div class="d-flex gap-2"><button class="btn btn-primary" name="action" value="enregistrer">Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{% url 'journaux' %}">Annuler</a>
+    <button class="btn btn-outline-danger ms-auto" name="action" value="supprimer" formnovalidate>Supprimer</button></div>
+  </form>
+</div></div>
+{% endblock %}

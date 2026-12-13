@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titre %}Scanner / importer{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <h1 class="h4 mb-3">Scanner ou importer des pièces</h1>
+  <p class="text-muted">Sur téléphone, choisissez « Appareil photo » pour photographier la pièce, ou plusieurs photos d'un coup. Les photos sont allégées avant l'envoi. Sur ordinateur, choisissez un ou plusieurs fichiers PDF, JPG ou PNG (10 Mo au plus chacun).</p>
+  <form method="post" enctype="multipart/form-data" id="form-import">{% csrf_token %}
+    {% include "pieces/_champs.html" %}
+    <p class="small text-muted" id="info-fichiers"></p>
+    <button class="btn btn-primary w-100 btn-lg" id="bouton-import">Importer et lire les pièces</button>
+  </form>
+</div></div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'pieces/import.js' %}"></script>{% endblock %}

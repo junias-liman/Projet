@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titre %}Pièces{% endblock %}
+{% block contenu %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 mb-0">Pièces de {{ entreprise }}</h1>
+  <div class="d-flex gap-2">
+    {% if prochaine and membre.peut_valider %}<a class="btn btn-warning" href="{% url 'verifier_piece' prochaine.pk %}">Vérifier les pièces en attente</a>{% endif %}
+    {% if membre.peut_scanner %}<a class="btn btn-primary" href="{% url 'importer' %}">Scanner / importer</a>{% endif %}
+  </div>
+</div>
+<div class="row g-2 mb-3">
+  {% for code, libelle, n in compteurs %}
+  <div class="col-6 col-md-3"><a class="card text-decoration-none h-100" href="?statut={{ code }}"><div class="card-body py-2"><div class="small text-muted">{{ libelle }}</div><div class="fs-4 fw-semibold">{{ n }}</div></div></a></div>
+  {% endfor %}
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ filtres.q }}" placeholder="Rechercher : fournisseur, numéro, montant, texte…"></div>
+  <div class="col-md-3"><select class="form-select" name="journal"><option value="">Tous les journaux</option>{% for j in journaux %}<option value="{{ j.pk }}" {% if filtres.journal == j.pk|stringformat:"s" %}selected{% endif %}>{{ j }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="statut"><option value="">Tous les statuts</option>{% for code, libelle in statuts %}<option value="{{ code }}" {% if filtres.statut == code %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filtrer</button></div>
+</form>
+<div class="table-responsive bg-white rounded shadow-sm">
+<table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Date</th><th>Journal</th><th>Type</th><th>N°</th><th>Fournisseur / client</th><th>Compte</th><th class="montant">TTC</th><th>Statut</th></tr></thead>
+  <tbody>
+  {% for p in pieces %}
+  <tr onclick="location.href='{% url 'verifier_piece' p.pk %}'" style="cursor:pointer">
+    <td>{{ p.date_piece|date:"d/m/Y"|default:"—" }}</td>
+    <td>{{ p.journal.code|default:"—" }}</td>
+    <td>{{ p.get_type_piece_display }}</td>
+    <td>{{ p.numero|default:"—" }}</td>
+    <td>{{ p.tiers_nom|default:p.nom_fichier|truncatechars:40 }}</td>
+    <td>{{ p.compte }}</td>
+    <td class="montant">{% if p.montant_ttc is not None %}{{ p.montant_ttc|floatformat:0|intcomma }} {{ p.devise }}{% else %}—{% endif %}</td>
+    <td><span class="badge text-bg-{% if p.statut == 'a_verifier' %}warning{% elif p.statut == 'validee' %}success{% elif p.statut == 'exportee' %}secondary{% else %}danger{% endif %}">{{ p.get_statut_display }}</span>{% if p.alertes %} <span title="{{ p.alertes|join:' ' }}">⚠️</span>{% endif %}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="8" class="text-center text-muted py-4">Aucune pièce pour l'instant. <a href="{% url 'importer' %}">Scannez votre première pièce.</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

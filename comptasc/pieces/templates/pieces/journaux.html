@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titre %}Journaux{% endblock %}
+{% block contenu %}
+<h1 class="h4 mb-3">Journaux (dossiers de classement)</h1>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="table-responsive bg-white rounded shadow-sm">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Code</th><th>Nom</th><th>Type</th><th>Contrepartie</th><th class="montant">Pièces</th><th class="montant">Total TTC</th><th></th></tr></thead>
+      <tbody>
+      {% for j in journaux %}
+      <tr><td><strong>{{ j.code }}</strong></td><td><a href="{% url 'tableau_de_bord' %}?journal={{ j.pk }}">{{ j.nom }}</a></td><td>{{ j.get_type_journal_display }}</td><td>{{ j.compte_contrepartie|default:"Tiers" }}</td><td class="montant">{{ j.nb }}</td><td class="montant">{{ j.total|default:0|floatformat:0|intcomma }}</td>
+      <td>{% if membre.peut_valider %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'journal_modifier' j.pk %}">Modifier</a>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  {% if membre.peut_valider %}
+  <div class="col-lg-4">
+    <div class="bg-white rounded shadow-sm p-3">
+      <h2 class="h6">Nouveau journal</h2>
+      <form method="post">{% csrf_token %}{% include "pieces/_champs.html" %}<button class="btn btn-primary">Créer</button></form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
